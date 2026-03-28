@@ -11,8 +11,9 @@ export function Hero() {
         <p class="hero-subtitle reveal">
           Ayudamos a empresas a mejorar el rendimiento de sus equipos optimizando su energia fisica, mental y emocional.
         </p>
-        <div class="hero-actions reveal">
-          <a href="#final-cta" class="btn btn-primary">Haz tu diganostico</a>
+        <div class="cta-actions reveal">
+          <a href="./consultoria.html" class="btn btn-primary">Diagnóstico de rendimiento</a>
+          <a href="./consultoria.html" class="btn btn-ghost">Agendar consultoría</a>
         </div>
       </div>
     </section>

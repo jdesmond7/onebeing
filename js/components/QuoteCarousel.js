@@ -27,7 +27,7 @@ export function QuoteCarousel() {
     .map(
       (item, i) => `
     <article
-      class="quotes-slide${i === 0 ? " is-active" : ""}"
+      class="quotes-slide"
       data-quote-index="${i}"
       role="group"
       aria-roledescription="slide"
@@ -56,21 +56,16 @@ export function QuoteCarousel() {
   return `
     <section id="quotes" class="section quotes-section reveal" aria-labelledby="quotes-heading">
       <h2 id="quotes-heading" class="visually-hidden">Citas</h2>
-      <div class="quotes-lines" aria-hidden="true">
-        <svg class="quotes-wave-svg" viewBox="0 0 1440 96" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-          <path fill="none" stroke="currentColor" stroke-width="2.5" d="M0,32 C240,8 480,56 720,32 C960,8 1200,56 1440,32"/>
-          <path fill="none" stroke="currentColor" stroke-width="2.5" d="M0,52 C240,28 480,76 720,52 C960,28 1200,76 1440,52"/>
-          <path fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.45" d="M0,72 C240,48 480,88 720,72 C960,48 1200,88 1440,72"/>
-        </svg>
-      </div>
       <div class="container quotes-carousel">
         <button type="button" class="quotes-nav quotes-nav-prev" aria-label="Cita anterior">
           <svg class="quotes-nav-svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/>
           </svg>
         </button>
-        <div class="quotes-viewport">
-          ${slides}
+        <div class="quotes-viewport" style="--quote-count: ${items.length}; --quote-index: 0;">
+          <div class="quotes-track">
+            ${slides}
+          </div>
         </div>
         <button type="button" class="quotes-nav quotes-nav-next" aria-label="Cita siguiente">
           <svg class="quotes-nav-svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">

@@ -2,10 +2,13 @@ export function Solution() {
   return `
     <section id="solution" class="section reveal">
       <div class="container">
-        <h2 class="solution-title">
-          CONVERTIMOS EL BIENESTAR <br> 
-          <span class="solution-emphasis">EN RENDIMIENTO MEDIBLE</span>
-        </h2>
+        <div class="solution-head">
+          <p class="problem-kicker">EN ONEBEING</p>
+          <h2 class="solution-title">
+            CONVERTIMOS EL BIENESTAR <br>
+            <span class="solution-emphasis">EN RENDIMIENTO MEDIBLE</span>
+          </h2>
+        </div>
         <div class="solution-body">
           <div class="solution-intro">
             <p>

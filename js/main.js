@@ -5,10 +5,8 @@ import { Problem } from "./components/Problem.js";
 import { Impact } from "./components/Impact.js";
 import { Solution } from "./components/Solution.js";
 import { HowItWorks } from "./components/HowItWorks.js";
-import { Framework } from "./components/Framework.js";
 import { Results } from "./components/Results.js";
 import { QuoteCarousel } from "./components/QuoteCarousel.js";
-import { About } from "./components/About.js";
 import { FinalCTA } from "./components/FinalCTA.js";
 import { Footer } from "./components/Footer.js";
 
@@ -23,10 +21,8 @@ app.innerHTML = `
     ${Impact()}
     ${Solution()}
     ${HowItWorks()}
-    ${Framework()}
     ${Results()}
     ${QuoteCarousel()}
-    ${About()}
     ${FinalCTA()}
   </main>
   ${Footer()}
@@ -98,31 +94,47 @@ carousels.forEach((carousel) => {
   }, 5200);
 });
 
-const frameworkTitle = document.querySelector(".framework-hef-title");
-const frameworkTagline = document.querySelector(".framework-tagline");
+const frameworkTitle = document.querySelector("#framework .framework-hef-title");
+const frameworkTagline = document.querySelector("#framework .framework-tagline");
+const frameworkDesktopMq = window.matchMedia("(min-width: 720px)");
 
-const syncFrameworkTaglineWidth = () => {
+const syncFrameworkTaglineWidthDesktop = () => {
   if (!frameworkTitle || !frameworkTagline) return;
-  const w = frameworkTitle.getBoundingClientRect().width;
+  if (!frameworkDesktopMq.matches) {
+    frameworkTagline.style.width = "";
+    return;
+  }
+  const lines = frameworkTitle.querySelectorAll(".framework-hef-line");
+  let w = frameworkTitle.getBoundingClientRect().width;
+  if (lines.length > 0) {
+    w = 0;
+    lines.forEach((line) => {
+      w = Math.max(w, line.getBoundingClientRect().width);
+    });
+  }
   frameworkTagline.style.width = `${Math.round(w)}px`;
 };
 
-const runFrameworkWidthSync = () => {
-  syncFrameworkTaglineWidth();
+const runFrameworkTaglineWidthSync = () => {
+  syncFrameworkTaglineWidthDesktop();
   if (!frameworkTitle || !frameworkTagline) return;
-  const ro = new ResizeObserver(() => syncFrameworkTaglineWidth());
+  const ro = new ResizeObserver(() => syncFrameworkTaglineWidthDesktop());
   ro.observe(frameworkTitle);
 };
 
-if (document.fonts?.ready) {
-  document.fonts.ready.then(runFrameworkWidthSync);
-} else {
-  runFrameworkWidthSync();
+if (frameworkTitle && frameworkTagline) {
+  frameworkDesktopMq.addEventListener("change", syncFrameworkTaglineWidthDesktop);
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(runFrameworkTaglineWidthSync);
+  } else {
+    runFrameworkTaglineWidthSync();
+  }
+  window.addEventListener("resize", syncFrameworkTaglineWidthDesktop);
 }
-window.addEventListener("resize", syncFrameworkTaglineWidth);
 
 const quotesSection = document.querySelector("#quotes");
 if (quotesSection) {
+  const quotesViewport = quotesSection.querySelector(".quotes-viewport");
   const slides = Array.from(quotesSection.querySelectorAll(".quotes-slide"));
   const prevBtn = quotesSection.querySelector(".quotes-nav-prev");
   const nextBtn = quotesSection.querySelector(".quotes-nav-next");
@@ -130,13 +142,12 @@ if (quotesSection) {
 
   const showQuote = (nextIndex) => {
     const n = slides.length;
-    if (n === 0) return;
+    if (n === 0 || !quotesViewport) return;
     const i = ((nextIndex % n) + n) % n;
     quoteIndex = i;
+    quotesViewport.style.setProperty("--quote-index", String(i));
     slides.forEach((slide, idx) => {
-      const active = idx === i;
-      slide.classList.toggle("is-active", active);
-      slide.setAttribute("aria-hidden", active ? "false" : "true");
+      slide.setAttribute("aria-hidden", idx === i ? "false" : "true");
     });
   };
 
@@ -152,4 +163,56 @@ if (quotesSection) {
       showQuote(quoteIndex + 1);
     }
   });
+}
+
+const resultsRoot = document.querySelector("#results");
+if (resultsRoot) {
+  const resultNums = resultsRoot.querySelectorAll(".result-value-number[data-result-target]");
+
+  const setResultNumbersFinal = () => {
+    resultNums.forEach((el) => {
+      const raw = el.getAttribute("data-result-target");
+      if (raw != null) el.textContent = raw;
+    });
+  };
+
+  const animateResultNumbers = () => {
+    resultNums.forEach((el, index) => {
+      const target = Number.parseInt(el.getAttribute("data-result-target"), 10);
+      if (Number.isNaN(target)) return;
+
+      window.setTimeout(() => {
+        const duration = 1650;
+        const t0 = performance.now();
+
+        const tick = (now) => {
+          const p = Math.min((now - t0) / duration, 1);
+          const eased = 1 - (1 - p) ** 2.75;
+          el.textContent = String(Math.round(eased * target));
+          if (p < 1) requestAnimationFrame(tick);
+          else el.textContent = String(target);
+        };
+
+        requestAnimationFrame(tick);
+      }, index * 160);
+    });
+  };
+
+  if (shouldReduceMotion) {
+    setResultNumbersFinal();
+  } else {
+    let triggered = false;
+    const resultsObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting || triggered) return;
+          triggered = true;
+          animateResultNumbers();
+          resultsObserver.disconnect();
+        });
+      },
+      { threshold: 0.22, rootMargin: "0px 0px -8% 0px" }
+    );
+    resultsObserver.observe(resultsRoot);
+  }
 }
